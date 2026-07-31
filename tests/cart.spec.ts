@@ -30,3 +30,40 @@ test('el usuario puede agregar un producto al carrito', async ({ page }) => {
     page.getByText('Sauce Labs Backpack', { exact: true })
   ).toBeVisible();
 });
+
+test('el usuario puede eliminar un producto del carrito', async ({ page }) => {
+  // Abrir la tienda e iniciar sesión
+  await page.goto('https://www.saucedemo.com/');
+
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+
+  // Agregar el producto
+  await page
+    .locator('[data-test="add-to-cart-sauce-labs-backpack"]')
+    .click();
+
+  // Abrir el carrito
+  await page.locator('[data-test="shopping-cart-link"]').click();
+
+  const producto = page.getByText('Sauce Labs Backpack', {
+    exact: true,
+  });
+
+  // Confirmar que el producto está presente
+  await expect(producto).toBeVisible();
+
+  // Eliminar el producto
+  await page
+    .locator('[data-test="remove-sauce-labs-backpack"]')
+    .click();
+
+  // Confirmar que desapareció
+  await expect(producto).not.toBeVisible();
+
+  // Confirmar que el contador del carrito también desapareció
+  await expect(
+    page.locator('[data-test="shopping-cart-badge"]')
+  ).not.toBeVisible();
+});
