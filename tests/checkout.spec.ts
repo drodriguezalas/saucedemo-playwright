@@ -59,3 +59,44 @@ test('el usuario puede completar sus datos de checkout', async ({ page }) => {
     page.getByText('Payment Information:', { exact: true })
   ).toBeVisible();
 });
+
+test('el usuario puede completar una compra', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+
+  // Iniciar sesión
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+
+  // Agregar producto y abrir el carrito
+  await page
+    .locator('[data-test="add-to-cart-sauce-labs-backpack"]')
+    .click();
+
+  await page.locator('[data-test="shopping-cart-link"]').click();
+  await page.locator('[data-test="checkout"]').click();
+
+  // Completar datos del comprador
+  await page.locator('[data-test="firstName"]').fill('Daniel');
+  await page.locator('[data-test="lastName"]').fill('Rodriguez');
+  await page.locator('[data-test="postalCode"]').fill('40101');
+
+  await page.locator('[data-test="continue"]').click();
+
+  // Finalizar compra
+  await page.locator('[data-test="finish"]').click();
+
+  // Verificar confirmación
+  await expect(page).toHaveURL(/checkout-complete\.html/);
+
+  await expect(
+    page.getByText('Thank you for your order!', { exact: true })
+  ).toBeVisible();
+
+  await expect(
+    page.getByText(
+      'Your order has been dispatched, and will arrive just as fast as the pony can get there!',
+      { exact: true }
+    )
+  ).toBeVisible();
+});
